@@ -7,6 +7,7 @@ export default function Bars({
     comparedIndices = [],
     shiftedIndices = [],
     sortedUntil = -1,
+    sortedIndices = [],
     speedMs = 500
 }) {
     const svgRef = useRef();
@@ -58,7 +59,7 @@ export default function Bars({
             .attr("height", d => innerHeight - yScale(d.val))
             .attr("rx", 6) // Smooth rounded corners
             .attr("ry", 6)
-            .attr("fill", d => getColor(d.i, keyIndex, comparedIndices, shiftedIndices, sortedUntil))
+            .attr("fill", d => getColor(d.i, keyIndex, comparedIndices, shiftedIndices, sortedUntil, sortedIndices))
             .style("opacity", d => (keyIndex === d.i || comparedIndices.includes(d.i)) ? 1 : 0.85) // Slight opacity drop for inactive
             .style("transition", "opacity 0.3s ease"); // Soft fade for comparing
 
@@ -110,7 +111,7 @@ export default function Bars({
         transitionData.select("rect")
             .attr("y", d => yScale(d.val))
             .attr("height", d => innerHeight - yScale(d.val))
-            .attr("fill", d => getColor(d.i, keyIndex, comparedIndices, shiftedIndices, sortedUntil))
+            .attr("fill", d => getColor(d.i, keyIndex, comparedIndices, shiftedIndices, sortedUntil, sortedIndices))
             .style("opacity", d => (keyIndex === d.i || comparedIndices.includes(d.i)) ? 1 : 0.85);
 
         transitionData.select("text")
@@ -118,13 +119,14 @@ export default function Bars({
             .attr("y", d => yScale(d.val) - 10)
             .attr("x", xScale.bandwidth() / 2);
 
-    }, [array, keyIndex, comparedIndices, shiftedIndices, sortedUntil, speedMs]);
+    }, [array, keyIndex, comparedIndices, shiftedIndices, sortedUntil, sortedIndices, speedMs]);
 
-    const getColor = (i, keyIndex, comparedIndices, shiftedIndices, sortedUntil) => {
+    const getColor = (i, keyIndex, comparedIndices, shiftedIndices, sortedUntil, sortedIndices) => {
         if (i === keyIndex) return "var(--color-key)";
         if (comparedIndices.includes(i)) return "var(--color-compare)";
         if (shiftedIndices.includes(i)) return "var(--color-shift)";
-        if (i <= sortedUntil) return "var(--color-sorted)";
+        if (sortedIndices && sortedIndices.includes(i)) return "var(--color-sorted)";
+        if (sortedUntil !== undefined && sortedUntil !== -1 && i <= sortedUntil) return "var(--color-sorted)";
         return "var(--color-default)";
     };
 
